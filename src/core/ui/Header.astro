@@ -1,0 +1,41 @@
+---
+import { APP_ORIGIN } from "astro:env/server";
+import { site } from "#src/app/site.ts";
+import { type Locale, localeNames, locales } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+import { type Alternates, localePath } from "#src/core/seo/urls.ts";
+
+interface Props {
+  locale: Locale;
+  alternates: Alternates;
+}
+
+const { locale, alternates } = Astro.props;
+const t = messages(locale);
+const app = (path: string) => new URL(path, APP_ORIGIN).href;
+const languages = locales
+  .filter((code) => code !== locale)
+  .map((code) => ({ code, href: alternates[code] ?? localePath(code) }));
+---
+
+<header class="border-b border-line">
+  <div class="container flex flex-wrap items-center justify-between gap-4 py-4">
+    <a href={localePath(locale)} class="text-lg font-bold">{site.name}</a>
+    <nav aria-label={t.nav_primary} class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+      <a href={localePath(locale, "blog")}>{t.nav_blog}</a>
+      <a href={app("/sign-in")}>{t.nav_sign_in}</a>
+      <a href={app("/sign-up")} class="button">{t.nav_get_started}</a>
+      <ul aria-label={t.nav_language} class="flex gap-3">
+        {
+          languages.map((language) => (
+            <li>
+              <a href={language.href} hreflang={language.code} lang={language.code}>
+                {localeNames[language.code]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,107 @@
+---
+import { getImage, Picture } from "astro:assets";
+import { render } from "astro:content";
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { site } from "#src/app/site.ts";
+import { posts, translations } from "#src/core/content/entries.ts";
+import { formatDate, messages } from "#src/core/i18n/messages.ts";
+import { blogPosting, breadcrumbs } from "#src/core/seo/schema.ts";
+import { absolute, alternatesFor, localePath } from "#src/core/seo/urls.ts";
+import Breadcrumbs from "#src/core/ui/Breadcrumbs.astro";
+import Base from "#src/layouts/Base.astro";
+
+export const getStaticPaths = (async () => {
+  const all = await posts();
+  return all.map((post) => ({
+    params: { locale: post.locale, slug: post.slug },
+    props: { post, available: translations(all, post.slug) },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post, available } = Astro.props;
+const { locale, slug, entry } = post;
+const { data } = entry;
+const t = messages(locale);
+const origin = Astro.site ?? Astro.url;
+const path = localePath(locale, `blog/${slug}`);
+const url = absolute(origin, path);
+const modified = data.updated ?? data.published;
+const { Content } = await render(entry);
+const cover =
+  data.image === undefined
+    ? undefined
+    : await getImage({ src: data.image.src, width: 1200, height: 630, format: "jpg", quality: 80 });
+const image =
+  cover === undefined || data.image === undefined
+    ? undefined
+    : { src: cover.src, alt: data.image.alt, width: 1200, height: 630 };
+const crumbs = [
+  { name: t.nav_home, path: localePath(locale) },
+  { name: t.blog_title, path: localePath(locale, "blog") },
+  { name: data.title, path },
+];
+const graph = [
+  blogPosting(origin, {
+    url,
+    title: data.title,
+    description: data.description,
+    locale,
+    author: data.author,
+    published: data.published,
+    modified,
+    image: absolute(origin, image?.src ?? "/og.png"),
+  }),
+  breadcrumbs(origin, crumbs),
+];
+---
+
+<Base
+  locale={locale}
+  title={`${data.title} · ${site.name}`}
+  description={data.description}
+  path={path}
+  alternates={alternatesFor(available, `blog/${slug}`)}
+  type="article"
+  published={data.published}
+  modified={modified}
+  graph={graph}
+  markdown={`/${locale}/blog/${slug}.md`}
+  {...(image === undefined ? {} : { image })}
+>
+  <article class="container py-16">
+    <Breadcrumbs locale={locale} crumbs={crumbs} />
+    <h1 class="mt-6 max-w-3xl text-4xl font-bold">{data.title}</h1>
+    <p class="mt-3 text-sm text-muted">
+      {data.author} ·
+      <time datetime={data.published.toISOString()}>{t.blog_published(formatDate(locale, data.published))}</time>
+      {
+        data.updated !== undefined && (
+          <>
+            · <time datetime={data.updated.toISOString()}>{t.blog_updated(formatDate(locale, data.updated))}</time>
+          </>
+        )
+      }
+    </p>
+    {
+      data.image !== undefined && (
+        <Picture
+          src={data.image.src}
+          alt={data.image.alt}
+          formats={["avif", "webp"]}
+          fallbackFormat="webp"
+          widths={[640, 960, 1280]}
+          sizes="(min-width: 1024px) 960px, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          class="mt-8 h-auto w-full rounded-lg"
+        />
+      )
+    }
+    <div class="prose mt-10">
+      <Content />
+    </div>
+    <p class="mt-10 text-sm"><a href={`/${locale}/blog/${slug}.md`} type="text/markdown">{t.blog_markdown}</a></p>
+  </article>
+</Base>

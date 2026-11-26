@@ -1,0 +1,54 @@
+---
+import { site } from "#src/app/site.ts";
+import type { Locale } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = messages(Astro.props.locale);
+const { purposes, gpcPurposes } = site.consent;
+const label = (purpose: string) => {
+  const key = `consent_purpose_${purpose}`;
+  const value = key in t ? t[key as keyof typeof t] : undefined;
+  return typeof value === "string" ? value : purpose;
+};
+---
+
+{
+  purposes.length > 0 && (
+    <section
+      id="consent"
+      hidden
+      aria-labelledby="consent-title"
+      data-version={site.privacyPolicyVersion}
+      data-purposes={purposes.join(" ")}
+      data-gpc-purposes={gpcPurposes.join(" ")}
+      class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-xl rounded-lg border border-line bg-surface p-5 shadow-lg"
+    >
+      <h2 id="consent-title" tabindex="-1" class="text-lg font-semibold">{t.consent_title}</h2>
+      <p class="mt-2 text-sm text-muted">{t.consent_description}</p>
+      <form class="mt-4 space-y-3">
+        <fieldset class="space-y-2">
+          <legend class="sr-only">{t.consent_title}</legend>
+          {purposes.map((purpose) => (
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="purpose" value={purpose} />
+              {label(purpose)}
+            </label>
+          ))}
+        </fieldset>
+        <p data-consent-gpc hidden class="text-sm text-muted">{t.consent_gpc}</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-consent-reject class="button">{t.consent_reject}</button>
+          <button type="button" data-consent-accept class="button">{t.consent_accept}</button>
+          <button type="submit" class="button-quiet">{t.consent_save}</button>
+        </div>
+      </form>
+      <script>
+        import "#src/core/consent/consent.ts";
+      </script>
+    </section>
+  )
+}

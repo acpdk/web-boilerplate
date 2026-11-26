@@ -1,0 +1,65 @@
+---
+import { site } from "#src/app/site.ts";
+import { type Locale, localeParams, locales } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+import { breadcrumbs, organization, webPage } from "#src/core/seo/schema.ts";
+import { absolute, alternatesFor, localePath } from "#src/core/seo/urls.ts";
+import Breadcrumbs from "#src/core/ui/Breadcrumbs.astro";
+import Base from "#src/layouts/Base.astro";
+
+export const getStaticPaths = localeParams;
+
+const locale = Astro.params.locale as Locale;
+const t = messages(locale);
+const origin = Astro.site ?? Astro.url;
+const path = localePath(locale, "legal/notice");
+const url = absolute(origin, path);
+const { organization: org } = site;
+const country = new Intl.DisplayNames([locale], { type: "region" }).of(org.address.country) ?? org.address.country;
+const rows = [
+  { label: t.notice_owner, value: org.legalName },
+  { label: t.notice_tax_id, value: org.taxId },
+  { label: t.notice_registry, value: org.registry },
+  {
+    label: t.notice_address,
+    value: `${org.address.street}, ${org.address.postalCode} ${org.address.locality}, ${org.address.region}, ${country}`,
+  },
+  { label: t.notice_email, value: org.email, href: `mailto:${org.email}` },
+  ...(org.phone === undefined ? [] : [{ label: t.notice_phone, value: org.phone, href: `tel:${org.phone}` }]),
+  { label: t.notice_authority, value: site.supervisoryAuthority.name, href: site.supervisoryAuthority.url },
+];
+const crumbs = [
+  { name: t.nav_home, path: localePath(locale) },
+  { name: t.legal_notice, path },
+];
+const graph = [
+  organization(origin),
+  webPage(origin, { url, name: t.legal_notice, description: t.notice_description, locale }),
+  breadcrumbs(origin, crumbs),
+];
+---
+
+<Base
+  locale={locale}
+  title={`${t.legal_notice} · ${site.name}`}
+  description={`${t.notice_description} ${org.legalName}.`}
+  path={path}
+  alternates={alternatesFor(locales, "legal/notice")}
+  graph={graph}
+>
+  <article class="container py-16">
+    <Breadcrumbs locale={locale} crumbs={crumbs} />
+    <h1 class="mt-6 text-4xl font-bold">{t.legal_notice}</h1>
+    <p class="mt-4 text-muted">{t.notice_description}</p>
+    <dl class="mt-10 grid max-w-3xl gap-x-8 gap-y-4 sm:grid-cols-[14rem_1fr]">
+      {
+        rows.map((row) => (
+          <>
+            <dt class="font-semibold">{row.label}</dt>
+            <dd>{row.href === undefined ? row.value : <a href={row.href}>{row.value}</a>}</dd>
+          </>
+        ))
+      }
+    </dl>
+  </article>
+</Base>

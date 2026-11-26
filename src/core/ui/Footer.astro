@@ -1,0 +1,44 @@
+---
+import { site } from "#src/app/site.ts";
+import type { Locale } from "#src/core/i18n/locales.ts";
+import { messages } from "#src/core/i18n/messages.ts";
+import { legalLinks } from "#src/core/seo/legal.ts";
+import { localePath } from "#src/core/seo/urls.ts";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages(locale);
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="mt-24 border-t border-line text-sm text-muted">
+  <div class="container flex flex-col gap-6 py-10 sm:flex-row sm:justify-between">
+    <nav aria-label={t.footer_legal}>
+      <ul class="flex flex-wrap gap-x-5 gap-y-2">
+        {
+          legalLinks.map((link) => (
+            <li>
+              <a href={localePath(locale, `legal/${link.slug}`)}>{t[link.label]}</a>
+            </li>
+          ))
+        }
+        {
+          site.consent.purposes.length > 0 && (
+            <li>
+              <button type="button" data-consent-open class="underline">
+                {t.footer_privacy_choices}
+              </button>
+            </li>
+          )
+        }
+      </ul>
+    </nav>
+    <p>
+      {t.footer_copyright(year, site.organization.legalName)} ·
+      <a href={`mailto:${site.organization.email}`}>{t.footer_contact}</a>
+    </p>
+  </div>
+</footer>
