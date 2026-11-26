@@ -73,6 +73,10 @@ docker compose --env-file .env up -d --wait
 
 The release job copies the hashed assets of the previous image for that environment (`:production` or `:staging`) into the new one, dropping those not rebuilt in 30 days, so HTML still cached at the edge never points at a missing stylesheet or image. Pages refresh at the edge within 5 minutes. Purge the cache in the dashboard only for urgent corrections (a legal text, a wrong price).
 
+## Yearly rebuild
+
+`/.well-known/security.txt` gets an `Expires` date one year after the build. Release at least once a year (any tag) so it never expires, and check the date after long quiet periods.
+
 ## Rollback
 
 Set `SITE_IMAGE` to the previous digest and run the same command.

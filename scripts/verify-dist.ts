@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import {
   internalLinks,
@@ -12,7 +13,7 @@ import {
 } from "./html-rules.ts";
 
 const BUDGET = { html: 40 * 1024, js: 20 * 1024, css: 20 * 1024 };
-const root = new URL("../dist/", import.meta.url).pathname;
+const root = fileURLToPath(new URL("../dist/", import.meta.url));
 const problems: string[] = [];
 
 const gzipped = (path: string) => gzipSync(readFileSync(path)).length;

@@ -27,6 +27,8 @@ test("the root redirects by language", async ({ request }) => {
   expect(spanish.status()).toBe(302);
   expect(spanish.headers().location).toBe("/es/");
   expect(spanish.headers().vary).toBe("Accept-Language");
+  const upper = await request.get("/", { headers: { "Accept-Language": "ES-es" }, maxRedirects: 0 });
+  expect(upper.headers().location).toBe("/es/");
   const other = await request.get("/", { headers: { "Accept-Language": "de-DE" }, maxRedirects: 0 });
   expect(other.headers().location).toBe("/en/");
 });
@@ -36,6 +38,13 @@ test("missing pages answer 404 in the visitor's language", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+});
+
+test("a missing file of any type gets the HTML 404 page", async ({ request }) => {
+  const response = await request.get("/en/missing.md");
+  expect(response.status()).toBe(404);
+  expect(response.headers()["content-type"]).toBe("text/html; charset=utf-8");
+  expect(response.headers()["speculation-rules"]).toBeUndefined();
 });
 
 test("duplicate URLs redirect to the canonical one", async ({ request }) => {
