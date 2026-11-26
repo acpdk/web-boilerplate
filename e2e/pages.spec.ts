@@ -37,6 +37,16 @@ test("the skip link is the first stop and moves focus to the content", async ({ 
   await expect(page.locator("main")).toBeFocused();
 });
 
+test("content keeps a readable width on wide screens", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/en/");
+  const width = await page
+    .locator("main > section")
+    .first()
+    .evaluate((element) => element.getBoundingClientRect().width);
+  expect(width).toBeLessThanOrEqual(1024);
+});
+
 test("the language link keeps the reader on the same page", async ({ page }) => {
   await page.goto("/en/blog/hello-world/");
   await page.getByRole("link", { name: "Español" }).click();

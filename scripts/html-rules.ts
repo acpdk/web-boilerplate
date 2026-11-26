@@ -90,18 +90,20 @@ export function seoProblems(page: Page): string[] {
     return [];
   }
   const problems: string[] = [];
-  const count = (name: string) => page.tags.filter((tag) => tag.name === name).length;
+  const body = page.tags.findIndex((tag) => tag.name === "body");
+  const head = body === -1 ? page.tags : page.tags.slice(0, body);
+  const count = (name: string, tags = page.tags) => tags.filter((tag) => tag.name === name).length;
   const html = page.tags.find((tag) => tag.name === "html");
   if (!html?.attrs.get("lang")) {
     problems.push("missing <html lang>");
   }
-  if (count("title") !== 1) {
+  if (count("title", head) !== 1) {
     problems.push("needs exactly one <title>");
   }
   if (count("h1") !== 1) {
     problems.push("needs exactly one <h1>");
   }
-  const description = page.tags.find((tag) => tag.name === "meta" && tag.attrs.get("name") === "description");
+  const description = head.find((tag) => tag.name === "meta" && tag.attrs.get("name") === "description");
   if (!description?.attrs.get("content")) {
     problems.push("missing meta description");
   }

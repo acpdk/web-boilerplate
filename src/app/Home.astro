@@ -11,13 +11,13 @@ const t = messages(Astro.props.locale);
 const signUp = new URL("/sign-up", APP_ORIGIN).href;
 ---
 
-<section class="container py-20 sm:py-28">
+<section class="page-width py-20 sm:py-28">
   <h1 class="max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">{t.product_hero_title}</h1>
   <p class="mt-6 max-w-2xl text-lg text-muted">{t.product_hero_text}</p>
   <p class="mt-10"><a href={signUp} class="button">{t.nav_get_started}</a></p>
 </section>
 
-<section class="container py-12" aria-labelledby="features">
+<section class="page-width py-12" aria-labelledby="features">
   <h2 id="features" class="text-2xl font-semibold">{t.product_features_title}</h2>
   <ul class="mt-8 grid gap-8 sm:grid-cols-3">
     {
@@ -31,7 +31,7 @@ const signUp = new URL("/sign-up", APP_ORIGIN).href;
   </ul>
 </section>
 
-<section class="container py-12" aria-labelledby="faq">
+<section class="page-width py-12" aria-labelledby="faq">
   <h2 id="faq" class="text-2xl font-semibold">{t.product_faq_title}</h2>
   <div class="mt-6 divide-y divide-line border-y border-line">
     {
@@ -45,7 +45,7 @@ const signUp = new URL("/sign-up", APP_ORIGIN).href;
   </div>
 </section>
 
-<section class="container py-12" aria-labelledby="cta">
+<section class="page-width py-12" aria-labelledby="cta">
   <h2 id="cta" class="text-2xl font-semibold">{t.product_cta_title}</h2>
   <p class="mt-2 text-muted">{t.product_cta_text}</p>
   <p class="mt-6"><a href={signUp} class="button">{t.nav_get_started}</a></p>

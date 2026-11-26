@@ -302,7 +302,7 @@ The default (`search: true, training: true`) maximizes visibility, which is what
 | Measure | Value (example content) |
 |---|---|
 | JavaScript per page | 0 B (consent manager, when enabled: 1 KB gzip) |
-| Home HTML + CSS, Brotli | 1.7 KB + 3.2 KB |
+| Home HTML + CSS, Brotli | 1.7 KB + 3.1 KB |
 | Blog post HTML, Brotli | 2.0 KB; cover as AVIF/WebP at 640/960/1280 w with `fetchpriority="high"` |
 | Fonts | System stack, none downloaded |
 | Container memory | ~15 MiB per replica |

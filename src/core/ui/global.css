@@ -34,7 +34,7 @@
 }
 
 @layer components {
-  .container {
+  .page-width {
     @apply mx-auto w-full max-w-5xl px-5;
   }
 

@@ -55,6 +55,11 @@ test("missing SEO basics are reported unless the page is noindex", () => {
   assert.deepEqual(seoProblems(parse(page('<meta name="robots" content="noindex">', ""))), []);
 });
 
+test("an inline SVG title does not count as a second page title", () => {
+  const html = page(seoHead, '<h1>Title</h1><svg role="img"><title>Logo</title></svg>');
+  assert.deepEqual(seoProblems(parse(html)), []);
+});
+
 test("internal links drop fragments and queries", () => {
   const html = page("", '<a href="/en/blog/?page=2#top">x</a><a href="#main">y</a><a href="mailto:a@b.c">z</a>');
   assert.deepEqual(internalLinks(parse(html)), ["/en/blog/"]);
