@@ -68,6 +68,13 @@ function start(banner: HTMLElement): void {
   const apply = (requested: Record<string, boolean>) => {
     const choice = decide(policy, gpc, requested);
     write(choice);
+    const withdrawn = Object.keys(current.granted).some(
+      (purpose) => current.granted[purpose] && !choice.granted[purpose],
+    );
+    if (withdrawn) {
+      location.reload();
+      return;
+    }
     current = resolve(policy, gpc, choice);
     render(banner, current);
     banner.hidden = true;

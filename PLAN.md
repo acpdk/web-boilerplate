@@ -308,7 +308,7 @@ The default (`search: true, training: true`) maximizes visibility, which is what
 | Container memory | ~15 MiB per replica |
 
 - HTML is cached at the edge for 5 minutes and served stale for a day while revalidating; the browser always revalidates with `ETag`, so a deploy is visible within 5 minutes without purging.
-- Hashed assets are immutable for a year and precompressed once at build time.
+- Hashed assets are immutable for a year and precompressed once at build time. Each release carries over the previous release's assets (those built in the last 30 days), so edge-cached HTML from before a deploy never references a deleted file.
 - Speculation rules prefetch same-origin pages on hover (Chromium); cross-document view transitions (`@view-transition`) make navigation feel instant without JavaScript, disabled under `prefers-reduced-motion`.
 - No render-blocking third party, no layout shift from images (dimensions are required).
 
@@ -341,8 +341,8 @@ The default (`search: true, training: true`) maximizes visibility, which is what
 | Stage | Gate |
 |---|---|
 | Every push | `pnpm check`, indexable build with `verify-dist`; image build, `caddy validate`, container started read-only and the end-to-end suite run against it; `pnpm audit`, `zizmor` |
-| Push to `main` | `release.yml` builds with the `staging` environment variables and pushes `ghcr.io/<repo>:staging` with SBOM and provenance |
-| Tag `v*` | Same with `production` variables as `ghcr.io/<repo>:vX.Y.Z`; the summary prints the digest |
+| Push to `main` | `release.yml` builds with the `staging` environment variables, adds the assets of the current `:staging` image, and pushes `ghcr.io/<repo>:staging` with SBOM and provenance |
+| Tag `v*` | Same with `production` variables, as `ghcr.io/<repo>:vX.Y.Z` and the moving `:production`; the summary prints the digest |
 | Deploy | On the VPS, set `SITE_IMAGE` to the digest and `docker compose up -d --wait` |
 | Rollback | Previous digest, same command |
 

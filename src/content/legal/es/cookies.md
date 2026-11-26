@@ -8,7 +8,7 @@ Este sitio web no instala cookies ni guarda nada en tu dispositivo con fines de 
 
 ## Almacenamiento estrictamente necesario de nuestro proveedor de red
 
-Cuando Cloudflare detecta tráfico sospechoso puede instalar una cookie de seguridad como `__cf_bm` o `cf_clearance` para distinguir personas de bots. Son estrictamente necesarias para proteger el sitio, están exentas de consentimiento según el artículo 22.2 de la LSSI-CE y caducan en menos de un día.
+Cuando Cloudflare detecta tráfico sospechoso puede instalar una cookie de seguridad como `__cf_bm` o `cf_clearance` para distinguir personas de bots. Son estrictamente necesarias para proteger el sitio, están exentas de consentimiento según el artículo 22.2 de la LSSI-CE y son de corta duración (30 minutos por defecto).
 
 ## La aplicación
 

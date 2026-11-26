@@ -8,7 +8,7 @@ This website does not set cookies and does not store anything on your device for
 
 ## Strictly necessary storage by our network provider
 
-When Cloudflare detects suspicious traffic, it can set a security cookie such as `__cf_bm` or `cf_clearance` to tell people from bots. These cookies are strictly necessary to protect the website, are exempt from consent under the ePrivacy rules, and expire within a day.
+When Cloudflare detects suspicious traffic, it can set a security cookie such as `__cf_bm` or `cf_clearance` to tell people from bots. These cookies are strictly necessary to protect the website, are exempt from consent under the ePrivacy rules, and are short-lived (30 minutes by default).
 
 ## The application
 

@@ -23,6 +23,7 @@ export async function catalog(): Promise<CatalogEntry[]> {
   const allLegal = await legalPages();
   const fixed = locales.flatMap((locale): CatalogEntry[] => {
     const t = messages(locale);
+    const latest = allPosts.find((post) => post.locale === locale);
     return [
       {
         section: "pages",
@@ -39,7 +40,7 @@ export async function catalog(): Promise<CatalogEntry[]> {
         title: t.blog_title,
         description: t.blog_description,
         alternates: alternatesFor(locales, "blog"),
-        ...(allPosts[0] === undefined ? {} : { lastmod: allPosts[0].entry.data.published }),
+        ...(latest === undefined ? {} : { lastmod: latest.entry.data.updated ?? latest.entry.data.published }),
       },
       {
         section: "legal",
