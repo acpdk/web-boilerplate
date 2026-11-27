@@ -1,6 +1,6 @@
 # Web Boilerplate — Implementation Plan
 
-Public website foundation for products built on [`backend-boilerplate`](https://github.com/acpdk/backend-boilerplate) and [`frontend-boilerplate`](https://github.com/acpdk/frontend-boilerplate). A static Astro site served from the same VPS by a hardened Caddy container, behind its own Cloudflare Tunnel. It is the "public website" the frontend plan reserves in its §14: static output on `www.example.com`, shared design tokens, and no access to the session.
+Public website foundation for products built on [`backend-boilerplate`](https://github.com/acpdk/backend-boilerplate) and [`frontend-boilerplate`](https://github.com/acpdk/frontend-boilerplate). A static Astro site served from the same VPS by a hardened Caddy container, behind its own Cloudflare Tunnel. It is the "public website" the frontend plan reserves in its §14: static output on `www.example.com`, no access to the session, and the look of the **DK design system** ([`diseno-base`](https://github.com/acpdk/diseno-base)): its tokens, kit, fonts and editorial register, unmodified.
 
 Status: implemented and verified locally. Research pass: 2026-11-26, against backend `PLAN.md` (2026-11-25) and frontend `PLAN.md` §17–18 (VPS setup).
 
@@ -16,7 +16,8 @@ Status: implemented and verified locally. Research pass: 2026-11-26, against bac
 | Privacy compliant | No cookies, no trackers, no access logs; legal pages (EU, Spain) and an opt-in consent manager that honours GPC |
 | Findable | Valid canonical, `hreflang`, sitemap, structured data and Open Graph on every page; checked at build time |
 | Ready for answer engines | `llms.txt`, `llms-full.txt`, a Markdown twin of every content page, content signals and a machine-readable training opt-out |
-| Fast | 0 KB of JavaScript by default; HTML + CSS of a landing page under 6 KB Brotli; edge-cached HTML; budgets enforced in CI |
+| Designed with DK | Tokens, kit and fonts copied unmodified from `diseno-base` and pinned in `src/dk/dk.lock`; site CSS only lays out pages, with no raw colors and no kit component redefined (both tested) |
+| Fast | 0 KB of JavaScript by default; HTML + CSS of a landing page under 14 KB Brotli; edge-cached HTML; budgets enforced in CI |
 | Minimal | Smallest dependency set and code surface that meets the goals above |
 
 Non-goals: server-side rendering at request time, a CMS, client-side frameworks or islands, forms that process personal data (the app does that), analytics by default.
@@ -46,7 +47,7 @@ They mirror the backend and frontend:
 | `__Host-` cookies are host-only | Nothing on `www` can read or overwrite the session, even if the site were compromised |
 | The frontend runs as its own compose stack and tunnel (`name: frontend`), the backend as `name: backend` | The website is a third stack (`name: website`) with its own tunnel and a private network. It joins neither `backend_edge` nor the frontend's networks |
 | The frontend image is Caddy 2.11.9 on `gcr.io/distroless/cc-debian13:nonroot`, same digest as the backend | Same binary, same base digest, same compose hardening; the layers are shared on the VPS |
-| Frontend design tokens (`--color-surface`, `--color-ink`, `--color-accent`…) with `light-dark()` and system fonts | Same tokens in `src/core/ui/global.css` and `src/app/theme.css`; no web fonts by default |
+| `diseno-base` (DK): `tokens.css`/`tokens.json`, `kit.css`, Hanken Grotesk and IBM Plex Mono, rules in `docs/DESIGN.md` and `docs/UI.md` | `src/dk/` is an exact copy (`scripts/dk-sync.sh`, `dk.lock`); pages use the kit's classes (`.btn-*`, `.wm`, `.seal`, `.disclosure`, `.list`, `.kv`, `.table`, `.empty`, `.check-box`) and the editorial register of `web/index.html` (sticky blurred bar, `fs-4xl` headline, numbered chapters, pillars, colophon) |
 | Locales `en` and `es`; locale on the account | Same locales; the website negotiates only at `/` and keeps the language in the URL afterwards |
 | Supply chain: 14/60-day release age, frozen lockfile, Actions pinned by SHA, `zizmor`, SBOM and provenance, deploy by digest | Copied as is (`pnpm-workspace.yaml`, `renovate.json`, workflows) |
 | `security.txt` must be served from the public origin and refreshed yearly | Generated at build time with `Expires` one year ahead |
@@ -63,7 +64,9 @@ Exact versions are pinned and locked in `pnpm-lock.yaml`, adopted only after 14 
 |---|---|
 | Generator | Astro 7, `output: "static"`, `trailingSlash: "always"`, `build.format: "directory"` |
 | Language | TypeScript 5.9 (`astro check` needs the JavaScript compiler API) |
-| Styling | Tailwind CSS 4 through `@tailwindcss/vite`, stylesheets always external (`inlineStylesheets: "never"`) |
+| Styling | DK `tokens.css` + `kit.css` + `src/core/ui/site.css` (layout only, `var(--acp-*)` only), one external stylesheet (`inlineStylesheets: "never"`) |
+| Fonts | Hanken Grotesk (preloaded) and IBM Plex Mono from `src/dk/fonts`, hashed and served from the site |
+| Markdown | Sätteri (Astro 7 default) with one hast plugin that renders tables as the kit's `.table` in a focusable `.table-wrap` |
 | Content | Astro content layer with `glob` loaders and strict Zod schemas |
 | Images | `astro:assets` with sharp at build time: AVIF and WebP, explicit width and height |
 | i18n | Typed message modules per locale (`es: typeof en`), no library |
@@ -80,6 +83,7 @@ Every package is a dev dependency: nothing from `node_modules` reaches the brows
 - **Static output.** The website has no per-request state, so it needs no server code. The attack surface is a file server; the Astro and Vite advisories that concern SSR, middleware or the dev server do not apply in production.
 - **No islands.** Astro would add an inline `astro-island` bootstrap and a framework runtime. Interactive needs are covered by HTML (`<details>`, links, forms) and, when unavoidable, a small external module loaded by `<script>` (bundled to `/_astro/*.js`).
 - **Own SEO files instead of `@astrojs/sitemap`.** The catalogue in `src/core/seo/catalog.ts` feeds the sitemap with `hreflang`, `llms.txt` and `llms-full.txt` at once. Fewer dependencies, one source of truth.
+- **The DK kit unmodified instead of a subset.** DK forbids local variants of its components, so the site loads `tokens.css` and `kit.css` as they are and adds only page layout. The cost is CSS: 10.9 KB Brotli instead of about 3 KB, cached for a year at the edge. The kit is written for apps (`body` without scroll or text selection), so `site.css` resets only those two document properties.
 - **Caddy instead of a CDN-only host.** Same server, same headers and same deployment as the frontend; Cloudflare still serves almost every request from cache.
 
 ---
@@ -107,7 +111,7 @@ VPS ┌────────────────────────�
 ```
 .
 ├── PLAN.md, README.md, CHANGELOG.md, SECURITY.md
-├── astro.config.ts           static output, env schema, Tailwind
+├── astro.config.ts           static output, env schema, Markdown processor
 ├── Dockerfile                Caddy + dist/ on the shared distroless base
 ├── deploy/
 │   ├── Caddyfile             headers, cache, redirects, MIME types, localized 404
@@ -120,7 +124,7 @@ VPS ┌────────────────────────�
 │   └── precompress.ts        .br and .gz next to every text file
 ├── public/                   favicon, icons, default Open Graph image
 ├── src/
-│   ├── app/                  product-owned: site.ts, messages/, theme.css, Home.astro
+│   ├── app/                  product-owned: site.ts (brand, company, policies), messages/, Home.astro
 │   ├── content/              product-owned: blog/{en,es}/*.md, legal/{en,es}/*.md
 │   ├── content.config.ts     collection schemas
 │   ├── core/
@@ -128,7 +132,8 @@ VPS ┌────────────────────────�
 │   │   ├── seo/              URLs, page catalogue, JSON-LD, crawler lists, legal links
 │   │   ├── consent/          consent state (pure, tested) and the browser module
 │   │   ├── content/          collection helpers and translation lookup
-│   │   └── ui/               Seo, Header, Footer, Breadcrumbs, ConsentBanner, global.css
+│   │   └── ui/               Seo, Header, Footer, Wordmark, Breadcrumbs, ConsentBanner, site.css
+│   ├── dk/                   exact copy of diseno-base: tokens.css, tokens.json, kit/kit.css, fonts/, dk.lock
 │   ├── layouts/Base.astro
 │   └── pages/                [locale]/…, robots.txt, sitemap.xml, llms*.txt, manifest, .well-known/
 ├── e2e/                      Playwright specs against Caddy
@@ -154,7 +159,7 @@ Every locale is prefixed, so every page has exactly one URL per language. `/path
 
 ```ts
 export const site: Site = {
-  name: "Example",
+  brand: { product: "Example", seal: "Ex", color: "auth" },
   organization: { legalName, taxId, registry, address, email },
   supervisoryAuthority: { name, url },
   securityContact: "security@example.com",
@@ -162,7 +167,6 @@ export const site: Site = {
   ai: { search: true, training: true },
   consent: { purposes: [], gpcPurposes: [] },
   sameAs: [],
-  themeColor: "#4f46e5",
 };
 ```
 
@@ -202,7 +206,7 @@ The `.md` twins are excluded from speculative prefetch; HTML pages are prefetche
 ### 7.1 Headers
 
 ```
-Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests
+Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests
 Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Resource-Policy: same-site
 X-Content-Type-Options: nosniff
@@ -210,7 +214,7 @@ Referrer-Policy: strict-origin-when-cross-origin
 Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
 ```
 
-Stricter than the app's policy because the website has no third parties: no `'unsafe-inline'` for styles, no Trusted Types policy at all (`trusted-types 'none'`), `default-src 'none'`. JSON-LD blocks are data, not script, so the CSP does not apply to them; they are serialized with `<` escaped. HSTS with preload is set at Cloudflare, as for the other hosts.
+`img-src data:` is there only for the DK seal, whose shape is a `data:` SVG mask in `kit.css`. Stricter than the app's policy because the website has no third parties: no `'unsafe-inline'` for styles, no Trusted Types policy at all (`trusted-types 'none'`), `default-src 'none'`. JSON-LD blocks are data, not script, so the CSP does not apply to them; they are serialized with `<` escaped. HSTS with preload is set at Cloudflare, as for the other hosts.
 
 `Cross-Origin-Resource-Policy: same-site` instead of `same-origin` lets `app.example.com` reuse logos or images if it ever needs to.
 
@@ -302,9 +306,9 @@ The default (`search: true, training: true`) maximizes visibility, which is what
 | Measure | Value (example content) |
 |---|---|
 | JavaScript per page | 0 B (consent manager, when enabled: 1 KB gzip) |
-| Home HTML + CSS, Brotli | 1.7 KB + 3.1 KB |
+| Home HTML + CSS, Brotli | 2.1 KB + 10.9 KB (the whole DK kit, unmodified) |
+| Fonts | Hanken Grotesk 34.7 KB (variable, preloaded), IBM Plex Mono 14.9 KB (chapter numbers and data only) |
 | Blog post HTML, Brotli | 2.0 KB; cover as AVIF/WebP at 640/960/1280 w with `fetchpriority="high"` |
-| Fonts | System stack, none downloaded |
 | Container memory | ~15 MiB per replica |
 
 - HTML is cached at the edge for 5 minutes and served stale for a day while revalidating; the browser always revalidates with `ETag`, so a deploy is visible within 5 minutes without purging.
@@ -361,7 +365,9 @@ Content changes are releases too: a new post is a commit, a build and a digest. 
 | Cookies | None. Consent manager shipped but off |
 | Analytics | None by default |
 | AI | Visible to search and answer engines; training allowed by default, one switch to reserve |
-| Dependencies | Ten dev dependencies, zero runtime dependencies |
+| Design | DK (`diseno-base`), copied unmodified and pinned by hash; Tailwind removed |
+| Brand | `DK` + product wordmark, two-letter seal in a `--acp-app-*` color; icons and social image generated by `pnpm brand` |
+| Dependencies | Nine dev dependencies, zero runtime dependencies |
 
 ## 16. Verification (2026-11-26)
 
@@ -373,9 +379,18 @@ Run in this repository with Node 26.13.1, pnpm 12.19.0, Caddy 2.11.9 and Docker:
 - Negative check: an injected inline script and a third-party image fail both `verify-dist` and the end-to-end suite.
 - The consent manager was enabled with two purposes and exercised under the production CSP: banner, accept, reload, reopen from the footer, per-purpose save, GPC forcing `personalized_ads` off, no CSP errors, no axe violations.
 
+### DK adaptation (2026-11-27)
+
+- `pnpm check` verifies `src/dk/` against `dk.lock`, that site CSS has no raw colors, and that it redefines no kit class (the list is read from `kit.css`); each check was seen failing on a planted violation.
+- 26 end-to-end tests pass three runs in a row against Caddy, with axe in light and dark mode (reduced motion, so the kit's 120 ms transitions do not skew contrast sampling).
+- Found and fixed while adapting: accent `<code>` on `surface-sunk` (4.36:1, now on `accent-soft`), the wordmark losing its accessible name when narrow, a horizontally scrolling table unreachable by keyboard, touch targets under 44/48 px on the bar, index and colophon, a fixed bar height that would clip enlarged text, and a stray separator in the wrapped kicker.
+- The consent banner (enabled in a scratch build) passes axe in light and dark mode under the production CSP; Reject and Accept have equal weight.
+- Not verified: a real screen reader and iOS Safari.
+
 ## 17. Future
 
 - **RSS/Atom feed** for the blog once there is a reader for it.
 - **Localized slugs** (`/es/legal/privacidad/`) with a `translationKey` in front matter if SEO in Spanish demands it.
 - **Self-hosted web fonts** through Astro's font API (downloads at build time, still same-origin).
-- **Shared tokens package** with the frontend if the two theme files start to drift.
+- **DK in the app.** The frontend still uses its own Tailwind tokens; adopting `diseno-base` there would make the website and the app one family.
+- **Upstream to `diseno-base`:** `.btn-sm` has no touch size and `table()` leaves `.table-wrap` unfocusable when it scrolls; the site works around both locally.

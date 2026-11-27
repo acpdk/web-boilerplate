@@ -5,7 +5,7 @@ published: 2026-11-26
 author: Equipo de Example
 image:
   src: ../../../assets/blog/hello-world.png
-  alt: El logotipo de Example sobre un degradado morado con las palabras «Hello, world».
+  alt: El sello de DK Example y el titular «Hello, world» sobre fondo claro.
 ---
 
 Este es el primer artículo del nuevo sitio web. Es una página estática: el servidor envía el HTML ya terminado, así que carga rápido en cualquier dispositivo y funciona sin JavaScript.

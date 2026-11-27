@@ -2,7 +2,7 @@
 import { getImage, Picture } from "astro:assets";
 import { render } from "astro:content";
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
-import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
 import { posts, translations } from "#src/core/content/entries.ts";
 import { formatDate, messages } from "#src/core/i18n/messages.ts";
 import { blogPosting, breadcrumbs } from "#src/core/seo/schema.ts";
@@ -59,7 +59,7 @@ const graph = [
 
 <Base
   locale={locale}
-  title={`${data.title} · ${site.name}`}
+  title={`${data.title} · ${siteName}`}
   description={data.description}
   path={path}
   alternates={alternatesFor(available, `blog/${slug}`)}
@@ -70,20 +70,22 @@ const graph = [
   markdown={`/${locale}/blog/${slug}.md`}
   {...(image === undefined ? {} : { image })}
 >
-  <article class="page-width py-16">
-    <Breadcrumbs locale={locale} crumbs={crumbs} />
-    <h1 class="mt-6 max-w-3xl text-4xl font-bold">{data.title}</h1>
-    <p class="mt-3 text-sm text-muted">
-      {data.author} ·
-      <time datetime={data.published.toISOString()}>{t.blog_published(formatDate(locale, data.published))}</time>
-      {
-        data.updated !== undefined && (
-          <>
-            · <time datetime={data.updated.toISOString()}>{t.blog_updated(formatDate(locale, data.updated))}</time>
-          </>
-        )
-      }
-    </p>
+  <article class="frame article">
+    <header class="article-head">
+      <Breadcrumbs locale={locale} crumbs={crumbs} />
+      <h1>{data.title}</h1>
+      <p class="byline">
+        {data.author} ·
+        <time datetime={data.published.toISOString()}>{t.blog_published(formatDate(locale, data.published))}</time>
+        {
+          data.updated !== undefined && (
+            <>
+              · <time datetime={data.updated.toISOString()}>{t.blog_updated(formatDate(locale, data.updated))}</time>
+            </>
+          )
+        }
+      </p>
+    </header>
     {
       data.image !== undefined && (
         <Picture
@@ -92,16 +94,16 @@ const graph = [
           formats={["avif"]}
           fallbackFormat="webp"
           widths={[640, 960, 1280]}
-          sizes="(min-width: 1024px) 960px, 100vw"
+          sizes="(min-width: 1180px) 1116px, 100vw"
           loading="eager"
           fetchpriority="high"
-          class="mt-8 h-auto w-full rounded-lg"
+          class="cover"
         />
       )
     }
-    <div class="prose mt-10">
+    <div class="prose">
       <Content />
     </div>
-    <p class="mt-10 text-sm"><a href={`/${locale}/blog/${slug}.md`} type="text/markdown">{t.blog_markdown}</a></p>
+    <p class="prose hint"><a href={`/${locale}/blog/${slug}.md`} type="text/markdown">{t.blog_markdown}</a></p>
   </article>
 </Base>

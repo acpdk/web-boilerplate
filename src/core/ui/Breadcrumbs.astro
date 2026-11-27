@@ -10,19 +10,14 @@ interface Props {
 
 const { locale, crumbs } = Astro.props;
 const t = messages(locale);
+const last = crumbs.length - 1;
 ---
 
-<nav aria-label={t.breadcrumb_label} class="text-sm text-muted">
-  <ol class="flex flex-wrap gap-2">
+<nav aria-label={t.breadcrumb_label} class="crumbs">
+  <ol>
     {
       crumbs.map((crumb, index) =>
-        index === crumbs.length - 1 ? (
-          <li aria-current="page">{crumb.name}</li>
-        ) : (
-          <li>
-            <a href={crumb.path}>{crumb.name}</a> /
-          </li>
-        ),
+        index === last ? <li aria-current="page">{crumb.name}</li> : <li><a href={crumb.path}>{crumb.name}</a></li>,
       )
     }
   </ol>

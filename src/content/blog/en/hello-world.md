@@ -5,7 +5,7 @@ published: 2026-11-26
 author: Example team
 image:
   src: ../../../assets/blog/hello-world.png
-  alt: The Example logo over a purple gradient with the words "Hello, world".
+  alt: The DK Example seal and the headline "Hello, world" on a light background.
 ---
 
 This is the first post on the new website. It is a static page: the server sends finished HTML, so it loads fast on any device and works without JavaScript.

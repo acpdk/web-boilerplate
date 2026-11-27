@@ -1,4 +1,5 @@
 import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
 import type { Locale } from "#src/core/i18n/locales.ts";
 
 type Thing = Record<string, unknown>;
@@ -15,7 +16,7 @@ export function organization(origin: URL): Thing {
   return {
     "@type": "Organization",
     "@id": id(origin, "organization"),
-    name: site.name,
+    name: siteName,
     legalName: org.legalName,
     url: origin.origin,
     logo: new URL("/icon-512.png", origin).href,
@@ -37,7 +38,7 @@ export function website(origin: URL, locale: Locale): Thing {
   return {
     "@type": "WebSite",
     "@id": id(origin, "website"),
-    name: site.name,
+    name: siteName,
     url: origin.origin,
     inLanguage: locale,
     publisher: { "@id": id(origin, "organization") },

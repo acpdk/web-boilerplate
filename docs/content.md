@@ -1,8 +1,21 @@
 # Content, pages and translations
 
+## Design (DK)
+
+The site uses the DK design system from `diseno-base` as it is: `src/dk/tokens.css`, `src/dk/kit/kit.css` and the fonts. `src/core/ui/site.css` only lays out pages (bar, hero, chapters, article, colophon) with `var(--acp-*)`.
+
+- Use the kit's classes for components: `.btn` + `-primary`/`-secondary`/`-ghost`, `.wm` and `.seal`, `.disclosure`, `.list` > `.row-item`, `dl.kv`, `.table`, `.empty`, `.banner-*`, `.badge-*`, `.check-box`. One accent action per view.
+- Never write a raw color or redefine a kit class in site CSS; `pnpm check` fails if you do. A missing component goes to `diseno-base` first, then `scripts/dk-sync.sh` brings it here.
+- Follow DK voice: sentence case, `tú` in Spanish, verbs on buttons.
+- To update the design system: `scripts/dk-sync.sh /path/to/diseno-base`, then `pnpm check && pnpm build && pnpm e2e`.
+
+## Brand
+
+`site.brand` sets the product name (the wordmark reads `DK <b>Product</b>`), the two-letter seal and its color, a key of `apps` in `tokens.json` (`auth`, `mail`, `drive`…). After changing it, run `pnpm brand` to regenerate the icons and the social image.
+
 ## Company data and policies
 
-Edit `src/app/site.ts`: legal name, tax id, registry, address, contact, supervisory authority, security contact, `privacyPolicyVersion`, AI policy, consent purposes, social profiles (`sameAs`) and theme colour. The legal notice, the `Organization` structured data, `security.txt`, `llms.txt` and `robots.txt` are generated from it.
+Edit `src/app/site.ts`: legal name, tax id, registry, address, contact, supervisory authority, security contact, `privacyPolicyVersion`, AI policy, consent purposes, and social profiles (`sameAs`). Browser theme colours come from the DK tokens. The legal notice, the `Organization` structured data, `security.txt`, `llms.txt` and `robots.txt` are generated from it.
 
 ## Blog posts
 

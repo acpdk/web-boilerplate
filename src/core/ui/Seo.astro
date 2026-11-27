@@ -1,6 +1,7 @@
 ---
 import { SITE_INDEXABLE } from "astro:env/server";
 import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
 import { type Locale, locales, ogLocales } from "#src/core/i18n/locales.ts";
 import { serialize } from "#src/core/seo/schema.ts";
 import { type Alternates, absolute, xDefault } from "#src/core/seo/urls.ts";
@@ -27,7 +28,7 @@ const {
   path,
   alternates,
   type = "website",
-  image = { src: "/og.png", alt: site.name, width: 1200, height: 630 },
+  image = { src: "/og.png", alt: siteName, width: 1200, height: 630 },
   published,
   modified,
   noindex = false,
@@ -55,7 +56,7 @@ const otherLocales = languages.filter((language) => language.code !== locale);
 {markdown !== undefined && <link rel="alternate" type="text/markdown" href={absolute(origin, markdown)} />}
 {!site.ai.training && <meta name="tdm-reservation" content="1" />}
 <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-<meta property="og:site_name" content={site.name} />
+<meta property="og:site_name" content={siteName} />
 <meta property="og:type" content={type} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />

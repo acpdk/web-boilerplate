@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.md", "!.astro"]
+    "includes": ["**", "!**/*.md", "!.astro", "!src/dk"]
   },
   "formatter": {
     "indentStyle": "space",
@@ -29,7 +29,8 @@
       "style": {
         "noNonNullAssertion": "error",
         "noDefaultExport": "error",
-        "useImportType": "error"
+        "useImportType": "error",
+        "noDescendingSpecificity": "off"
       },
       "correctness": {
         "useImportExtensions": "error",

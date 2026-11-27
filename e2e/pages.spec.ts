@@ -15,7 +15,7 @@ test("every page in the sitemap loads cleanly, without scripts, and passes axe",
     await expect(page.locator("h1"), path).toHaveCount(1);
     expect(new URL((await page.locator("link[rel=canonical]").getAttribute("href")) ?? "").pathname, path).toBe(path);
     for (const scheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme: scheme });
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
       expect(
         violations.map((violation) => `${scheme} ${violation.id}: ${violation.help}`),
@@ -40,11 +40,8 @@ test("the skip link is the first stop and moves focus to the content", async ({ 
 test("content keeps a readable width on wide screens", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/en/");
-  const width = await page
-    .locator("main > section")
-    .first()
-    .evaluate((element) => element.getBoundingClientRect().width);
-  expect(width).toBeLessThanOrEqual(1024);
+  const width = await page.locator("main > .frame").evaluate((element) => element.getBoundingClientRect().width);
+  expect(width).toBeLessThanOrEqual(1180);
 });
 
 test("the language link keeps the reader on the same page", async ({ page }) => {

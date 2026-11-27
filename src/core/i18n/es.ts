@@ -8,7 +8,10 @@ export const es: typeof en = {
   nav_sign_in: "Iniciar sesión",
   nav_get_started: "Empezar",
   nav_language: "Idioma",
+  nav_contents: "En esta página",
   footer_legal: "Legal",
+  footer_colophon: (name) =>
+    `${name}. Compuesto en Hanken Grotesk e IBM Plex Mono, servidas desde este dominio. Sin cookies, sin rastreadores, sin scripts de terceros.`,
   footer_contact: "Contacto",
   footer_privacy_choices: "Tus opciones de privacidad",
   footer_copyright: (year, name) => `© ${year} ${name}`,
@@ -46,4 +49,5 @@ export const es: typeof en = {
   consent_gpc: "Tu navegador envía Global Privacy Control, así que permanecen desactivados.",
   consent_purpose_analytics: "Medición de audiencia",
   consent_purpose_personalized_ads: "Publicidad personalizada",
+  breadcrumb_legal: "Legal",
 };

@@ -1,0 +1,12 @@
+---
+import { site } from "#src/app/site.ts";
+
+interface Props {
+  href: string;
+}
+---
+
+<a href={Astro.props.href} class="wm">
+  <span class="seal" aria-hidden="true">{site.brand.seal}</span>
+  <span>DK <b>{site.brand.product}</b></span>
+</a>

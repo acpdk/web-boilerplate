@@ -8,45 +8,79 @@ interface Props {
 }
 
 const t = messages(Astro.props.locale);
-const signUp = new URL("/sign-up", APP_ORIGIN).href;
+const app = (path: string) => new URL(path, APP_ORIGIN).href;
+const accentAt = t.product_hero_title.lastIndexOf(t.product_hero_accent);
+const lead = accentAt > 0 ? t.product_hero_title.slice(0, accentAt) : t.product_hero_title;
+const accent = accentAt > 0 ? t.product_hero_title.slice(accentAt) : "";
+const sections = [
+  { id: "features", label: t.product_features_label },
+  { id: "faq", label: t.product_faq_label },
+  { id: "start", label: t.product_cta_label },
+];
+const number = (index: number) => String(index + 1).padStart(2, "0");
 ---
 
-<section class="page-width py-20 sm:py-28">
-  <h1 class="max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">{t.product_hero_title}</h1>
-  <p class="mt-6 max-w-2xl text-lg text-muted">{t.product_hero_text}</p>
-  <p class="mt-10"><a href={signUp} class="button">{t.nav_get_started}</a></p>
-</section>
-
-<section class="page-width py-12" aria-labelledby="features">
-  <h2 id="features" class="text-2xl font-semibold">{t.product_features_title}</h2>
-  <ul class="mt-8 grid gap-8 sm:grid-cols-3">
-    {
-      t.product_features.map((feature) => (
-        <li>
-          <h3 class="font-semibold">{feature.title}</h3>
-          <p class="mt-2 text-muted">{feature.text}</p>
-        </li>
-      ))
-    }
-  </ul>
-</section>
-
-<section class="page-width py-12" aria-labelledby="faq">
-  <h2 id="faq" class="text-2xl font-semibold">{t.product_faq_title}</h2>
-  <div class="mt-6 divide-y divide-line border-y border-line">
-    {
-      t.product_faq.map((item) => (
-        <details class="py-4">
-          <summary class="cursor-pointer font-medium">{item.question}</summary>
-          <p class="mt-2 text-muted">{item.answer}</p>
-        </details>
-      ))
-    }
+<div class="frame">
+  <div class="hero">
+    <ul class="kicker">{t.product_kicker.map((item) => <li>{item}</li>)}</ul>
+    <div class="hero-grid">
+      <div class="hero-text">
+        <h1>{lead}{accent !== "" && <em>{accent}</em>}</h1>
+        <p class="intro">{t.product_hero_text}</p>
+        <div class="row">
+          <a href={app("/sign-up")} class="btn btn-primary btn-lg">{t.nav_get_started}</a>
+          <a href={app("/sign-in")} class="btn btn-secondary btn-lg">{t.nav_sign_in}</a>
+        </div>
+      </div>
+      <nav class="toc" aria-label={t.nav_contents}>
+        {sections.map((section) => <a href={`#${section.id}`}>{section.label}</a>)}
+      </nav>
+    </div>
   </div>
-</section>
 
-<section class="page-width py-12" aria-labelledby="cta">
-  <h2 id="cta" class="text-2xl font-semibold">{t.product_cta_title}</h2>
-  <p class="mt-2 text-muted">{t.product_cta_text}</p>
-  <p class="mt-6"><a href={signUp} class="button">{t.nav_get_started}</a></p>
-</section>
+  <section id="features" class="chapter-section" aria-labelledby="features-title">
+    <div class="sec-head">
+      <p class="chapter"><span class="mono">{number(0)}</span>{t.product_features_label}</p>
+      <h2 id="features-title">{t.product_features_title}</h2>
+    </div>
+    <ul class="pillars sec-body">
+      {
+        t.product_features.map((feature, index) => (
+          <li>
+            <span class="n">{number(index)}</span>
+            <h3>{feature.title}</h3>
+            <p>{feature.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="faq" class="chapter-section" aria-labelledby="faq-title">
+    <div class="sec-head">
+      <p class="chapter"><span class="mono">{number(1)}</span>{t.product_faq_label}</p>
+      <h2 id="faq-title">{t.product_faq_title}</h2>
+    </div>
+    <div class="faq sec-body">
+      {
+        t.product_faq.map((item) => (
+          <details class="disclosure">
+            <summary>{item.question}</summary>
+            <div class="disclosure-body">
+              <p>{item.answer}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="start" class="chapter-section" aria-labelledby="start-title">
+    <div class="sec-head">
+      <p class="chapter"><span class="mono">{number(2)}</span>{t.product_cta_label}</p>
+      <h2 id="start-title">{t.product_cta_title}</h2>
+      <p class="intro">{t.product_cta_text}</p>
+      <p><a href={app("/sign-up")} class="btn btn-primary btn-lg">{t.nav_get_started}</a></p>
+    </div>
+  </section>
+</div>

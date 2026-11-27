@@ -1,4 +1,4 @@
-import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
 import { legalPages, posts, translations } from "#src/core/content/entries.ts";
 import { type Locale, locales } from "#src/core/i18n/locales.ts";
 import { messages } from "#src/core/i18n/messages.ts";
@@ -29,7 +29,7 @@ export async function catalog(): Promise<CatalogEntry[]> {
         section: "pages",
         locale,
         path: localePath(locale),
-        title: `${site.name} · ${t.product_hero_title}`,
+        title: `${siteName} · ${t.product_hero_title}`,
         description: t.product_description,
         alternates: alternatesFor(locales, ""),
       },

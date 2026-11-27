@@ -1,5 +1,5 @@
 ---
-import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
 import { posts } from "#src/core/content/entries.ts";
 import { type Locale, localeParams, locales } from "#src/core/i18n/locales.ts";
 import { formatDate, messages } from "#src/core/i18n/messages.ts";
@@ -14,7 +14,7 @@ const t = messages(locale);
 const origin = Astro.site ?? Astro.url;
 const path = localePath(locale, "blog");
 const items = (await posts()).filter((post) => post.locale === locale);
-const title = `${t.blog_title} · ${site.name}`;
+const title = `${t.blog_title} · ${siteName}`;
 const graph = [
   webPage(origin, { url: absolute(origin, path), name: title, description: t.blog_description, locale }),
   breadcrumbs(origin, [
@@ -25,28 +25,33 @@ const graph = [
 ---
 
 <Base locale={locale} title={title} description={t.blog_description} path={path} alternates={alternatesFor(locales, "blog")} graph={graph}>
-  <div class="page-width py-16">
-    <h1 class="text-4xl font-bold">{t.blog_title}</h1>
-    <p class="mt-4 text-muted">{t.blog_description}</p>
-    {items.length === 0 && <p class="mt-10">{t.blog_empty}</p>}
-    <ul class="mt-10 space-y-10">
+  <div class="frame article">
+    <header class="article-head">
+      <h1>{t.blog_title}</h1>
+      <p class="intro">{t.blog_description}</p>
+    </header>
+    <div>
       {
-        items.map((post) => (
-          <li>
-            <article>
-              <h2 class="text-2xl font-semibold">
-                <a href={localePath(locale, `blog/${post.slug}`)}>{post.entry.data.title}</a>
-              </h2>
-              <p class="mt-1 text-sm text-muted">
-                <time datetime={post.entry.data.published.toISOString()}>
-                  {formatDate(locale, post.entry.data.published)}
-                </time>
-              </p>
-              <p class="mt-3">{post.entry.data.description}</p>
-            </article>
-          </li>
-        ))
+        items.length === 0 ? (
+          <p class="empty">{t.blog_empty}</p>
+        ) : (
+          <ul class="list posts">
+            {items.map((post) => (
+              <li>
+                <a class="row-item clickable" href={localePath(locale, `blog/${post.slug}`)}>
+                  <span class="row-main">
+                    <span class="row-title">{post.entry.data.title}</span>
+                    <span class="row-sub">{post.entry.data.description}</span>
+                  </span>
+                  <time class="row-meta" datetime={post.entry.data.published.toISOString()}>
+                    {formatDate(locale, post.entry.data.published)}
+                  </time>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
       }
-    </ul>
+    </div>
   </div>
 </Base>

@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
 import { defaultLocale, localeNames } from "#src/core/i18n/locales.ts";
 import { messages } from "#src/core/i18n/messages.ts";
 import { type CatalogEntry, catalog, type Section } from "#src/core/seo/catalog.ts";
@@ -22,7 +23,7 @@ export const GET: APIRoute = async ({ site: origin = new URL("http://localhost")
     ].join("\n"),
   );
   const body = [
-    `# ${site.name}`,
+    `# ${siteName}`,
     `> ${t.product_description}`,
     `Operated by ${site.organization.legalName}, contact: ${site.organization.email}. Full text: ${absolute(origin, "/llms-full.txt")}`,
     ...sections,

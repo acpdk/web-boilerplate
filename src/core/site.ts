@@ -1,3 +1,13 @@
+import type tokens from "#src/dk/tokens.json";
+
+export type AppColor = keyof (typeof tokens)["apps"];
+
+export interface Brand {
+  product: string;
+  seal: string;
+  color: AppColor;
+}
+
 export interface PostalAddress {
   street: string;
   postalCode: string;
@@ -26,7 +36,7 @@ export interface ConsentPolicy {
 }
 
 export interface Site {
-  name: string;
+  brand: Brand;
   organization: Organization;
   supervisoryAuthority: { name: string; url: string };
   securityContact: string;
@@ -34,5 +44,4 @@ export interface Site {
   ai: AiPolicy;
   consent: ConsentPolicy;
   sameAs: readonly string[];
-  themeColor: string;
 }

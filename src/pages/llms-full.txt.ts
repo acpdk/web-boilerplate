@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
 import { defaultLocale } from "#src/core/i18n/locales.ts";
 import { messages } from "#src/core/i18n/messages.ts";
 import { catalog } from "#src/core/seo/catalog.ts";
@@ -9,7 +9,7 @@ export const GET: APIRoute = async ({ site: origin = new URL("http://localhost")
   const t = messages(defaultLocale);
   const entries = (await catalog()).filter((entry) => entry.locale === defaultLocale);
   const home = [
-    `# ${site.name}`,
+    `# ${siteName}`,
     `> ${t.product_description}`,
     t.product_hero_text,
     ...t.product_features.map((feature) => `- **${feature.title}**: ${feature.text}`),

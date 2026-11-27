@@ -2,11 +2,14 @@ import type { en } from "./en.ts";
 
 export const es: typeof en = {
   product_description:
-    "Example ayuda a los equipos a lanzar antes con una plataforma segura, privada por defecto y alojada en la UE.",
+    "DK Example ayuda a los equipos a lanzar antes con una plataforma segura, privada por defecto y alojada en la UE.",
+  product_kicker: ["Alojado en la UE", "Sin rastreadores", "Passkeys incluidas"],
   product_hero_title: "Lanza tu producto, no tu infraestructura",
+  product_hero_accent: "no tu infraestructura",
   product_hero_text:
     "Una base SaaS segura con passkeys, organizaciones, facturación y herramientas de privacidad. Alojada en la UE.",
-  product_features_title: "Por qué los equipos eligen Example",
+  product_features_label: "Por qué",
+  product_features_title: "Por qué los equipos eligen DK Example",
   product_features: [
     {
       title: "Seguro por defecto",
@@ -18,6 +21,7 @@ export const es: typeof en = {
     },
     { title: "Rápido en todas partes", text: "Páginas estáticas servidas desde el edge, sin JavaScript innecesario." },
   ],
+  product_faq_label: "Preguntas",
   product_faq_title: "Preguntas frecuentes",
   product_faq: [
     {
@@ -33,6 +37,7 @@ export const es: typeof en = {
       answer: "No. Este sitio no instala cookies ni carga rastreadores de terceros.",
     },
   ],
+  product_cta_label: "Empieza",
   product_cta_title: "Empieza en minutos",
   product_cta_text: "Crea una cuenta e invita a tu equipo. Sin tarjeta de crédito.",
 };

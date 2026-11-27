@@ -1,7 +1,7 @@
 import type { Site } from "#src/core/site.ts";
 
 export const site: Site = {
-  name: "Example",
+  brand: { product: "Example", seal: "Ex", color: "auth" },
   organization: {
     legalName: "Example Software S.L.",
     taxId: "ESB00000000",
@@ -15,5 +15,4 @@ export const site: Site = {
   ai: { search: true, training: true },
   consent: { purposes: [], gpcPurposes: [] },
   sameAs: [],
-  themeColor: "#4f46e5",
 };

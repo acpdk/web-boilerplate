@@ -1,9 +1,9 @@
 ---
 import { APP_ORIGIN } from "astro:env/server";
-import { site } from "#src/app/site.ts";
 import { type Locale, localeNames, locales } from "#src/core/i18n/locales.ts";
 import { messages } from "#src/core/i18n/messages.ts";
 import { type Alternates, localePath } from "#src/core/seo/urls.ts";
+import Wordmark from "./Wordmark.astro";
 
 interface Props {
   locale: Locale;
@@ -13,19 +13,19 @@ interface Props {
 const { locale, alternates } = Astro.props;
 const t = messages(locale);
 const app = (path: string) => new URL(path, APP_ORIGIN).href;
+const blog = localePath(locale, "blog");
+const inBlog = Astro.url.pathname.startsWith(blog);
 const languages = locales
   .filter((code) => code !== locale)
   .map((code) => ({ code, href: alternates[code] ?? localePath(code) }));
 ---
 
-<header class="border-b border-line">
-  <div class="page-width flex flex-wrap items-center justify-between gap-4 py-4">
-    <a href={localePath(locale)} class="text-lg font-bold">{site.name}</a>
-    <nav aria-label={t.nav_primary} class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-      <a href={localePath(locale, "blog")}>{t.nav_blog}</a>
-      <a href={app("/sign-in")}>{t.nav_sign_in}</a>
-      <a href={app("/sign-up")} class="button">{t.nav_get_started}</a>
-      <ul aria-label={t.nav_language} class="flex gap-3">
+<header class="topbar">
+  <div class="frame">
+    <Wordmark href={localePath(locale)} />
+    <nav aria-label={t.nav_primary}>
+      <ul>
+        <li><a href={blog} aria-current={inBlog ? "page" : undefined}>{t.nav_blog}</a></li>
         {
           languages.map((language) => (
             <li>
@@ -35,7 +35,9 @@ const languages = locales
             </li>
           ))
         }
+        <li class="wide"><a href={app("/sign-in")}>{t.nav_sign_in}</a></li>
       </ul>
     </nav>
+    <a href={app("/sign-up")} class="btn btn-secondary btn-sm">{t.nav_get_started}</a>
   </div>
 </header>

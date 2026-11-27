@@ -1,6 +1,6 @@
 ---
 import Home from "#src/app/Home.astro";
-import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
 import { type Locale, localeParams, locales } from "#src/core/i18n/locales.ts";
 import { messages } from "#src/core/i18n/messages.ts";
 import { faqPage, organization, webPage, website } from "#src/core/seo/schema.ts";
@@ -14,7 +14,7 @@ const t = messages(locale);
 const origin = Astro.site ?? Astro.url;
 const path = localePath(locale);
 const url = absolute(origin, path);
-const title = `${site.name} · ${t.product_hero_title}`;
+const title = `${siteName} · ${t.product_hero_title}`;
 const graph = [
   organization(origin),
   website(origin, locale),

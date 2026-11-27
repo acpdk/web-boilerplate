@@ -6,7 +6,10 @@ export const en = {
   nav_sign_in: "Sign in",
   nav_get_started: "Get started",
   nav_language: "Language",
+  nav_contents: "On this page",
   footer_legal: "Legal",
+  footer_colophon: (name: string) =>
+    `${name}. Set in Hanken Grotesk and IBM Plex Mono, served from this domain. No cookies, no trackers, no third-party scripts.`,
   footer_contact: "Contact",
   footer_privacy_choices: "Your privacy choices",
   footer_copyright: (year: number, name: string) => `© ${year} ${name}`,
@@ -44,4 +47,5 @@ export const en = {
   consent_gpc: "Your browser sends Global Privacy Control, so these stay off.",
   consent_purpose_analytics: "Audience measurement",
   consent_purpose_personalized_ads: "Personalized advertising",
+  breadcrumb_legal: "Legal",
 };

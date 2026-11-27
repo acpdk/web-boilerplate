@@ -1,6 +1,6 @@
 # Web Boilerplate
 
-Static public website for products built on [`backend-boilerplate`](https://github.com/acpdk/backend-boilerplate) and [`frontend-boilerplate`](https://github.com/acpdk/frontend-boilerplate). Astro generates plain HTML at build time; a hardened Caddy container serves it from the same VPS behind its own Cloudflare Tunnel. No cookies, no trackers, no JavaScript by default. Design and rationale: [PLAN.md](PLAN.md).
+Static public website for products built on [`backend-boilerplate`](https://github.com/acpdk/backend-boilerplate) and [`frontend-boilerplate`](https://github.com/acpdk/frontend-boilerplate), designed with the DK system from [`diseno-base`](https://github.com/acpdk/diseno-base). Astro generates plain HTML at build time; a hardened Caddy container serves it from the same VPS behind its own Cloudflare Tunnel. No cookies, no trackers, no JavaScript by default. Design and rationale: [PLAN.md](PLAN.md).
 
 It ships the home page, a bilingual blog, legal pages for an EU operator (legal notice, privacy, cookies, terms, accessibility), SEO files (canonical, `hreflang`, sitemap, JSON-LD, Open Graph), files for answer engines (`llms.txt`, Markdown twins, content signals, TDM opt-out) and an opt-in consent manager that honours Global Privacy Control.
 
@@ -8,7 +8,8 @@ It ships the home page, a bilingual blog, legal pages for an EU operator (legal 
 
 | Path | Purpose |
 |---|---|
-| `src/app/` | Product-owned: `site.ts` (company, AI and consent policy), messages, theme, home page |
+| `src/app/` | Product-owned: `site.ts` (brand, company, AI and consent policy), messages, home page |
+| `src/dk/` | Exact copy of the DK tokens, kit and fonts, pinned in `dk.lock`. Never edit it: run `scripts/dk-sync.sh <diseno-base>` |
 | `src/content/` | Product-owned: blog posts and legal texts, one folder per locale |
 | `src/core/` | i18n, SEO, consent, layout components |
 | `src/pages/` | Routes and generated files (`robots.txt`, `sitemap.xml`, `llms.txt`, …) |
@@ -31,6 +32,7 @@ pnpm dev
 | `pnpm build` | Static build, `verify-dist` (CSP, third parties, SEO, links, sitemap, budgets), precompression |
 | `pnpm preview` | Caddy with the production `deploy/Caddyfile` serving `dist/` |
 | `pnpm e2e` | Playwright and axe against `pnpm preview` (or `BASE_URL`) |
+| `pnpm brand` | Regenerates the favicon, app icons and social image from `site.ts` with the DK seal and fonts |
 
 Build variables: `SITE_ORIGIN` (e.g. `https://www.example.com`), `APP_ORIGIN` (e.g. `https://app.example.com`), `SITE_INDEXABLE` (`true` only in production).
 

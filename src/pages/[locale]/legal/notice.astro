@@ -1,5 +1,6 @@
 ---
 import { site } from "#src/app/site.ts";
+import { siteName } from "#src/core/brand.ts";
 import { type Locale, localeParams, locales } from "#src/core/i18n/locales.ts";
 import { messages } from "#src/core/i18n/messages.ts";
 import { breadcrumbs, organization, webPage } from "#src/core/seo/schema.ts";
@@ -41,21 +42,23 @@ const graph = [
 
 <Base
   locale={locale}
-  title={`${t.legal_notice} · ${site.name}`}
+  title={`${t.legal_notice} · ${siteName}`}
   description={`${t.notice_description} ${org.legalName}.`}
   path={path}
   alternates={alternatesFor(locales, "legal/notice")}
   graph={graph}
 >
-  <article class="page-width py-16">
-    <Breadcrumbs locale={locale} crumbs={crumbs} />
-    <h1 class="mt-6 text-4xl font-bold">{t.legal_notice}</h1>
-    <p class="mt-4 text-muted">{t.notice_description}</p>
-    <dl class="mt-10 grid max-w-3xl gap-x-8 gap-y-4 sm:grid-cols-[14rem_1fr]">
+  <article class="frame article">
+    <header class="article-head">
+      <Breadcrumbs locale={locale} crumbs={crumbs} />
+      <h1>{t.legal_notice}</h1>
+      <p class="intro">{t.notice_description}</p>
+    </header>
+    <dl class="kv notice">
       {
         rows.map((row) => (
           <>
-            <dt class="font-semibold">{row.label}</dt>
+            <dt>{row.label}</dt>
             <dd>{row.href === undefined ? row.value : <a href={row.href}>{row.value}</a>}</dd>
           </>
         ))
