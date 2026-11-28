@@ -14,7 +14,7 @@ The stack uses only its private `tunnel` network. It does not join `backend_edge
 | Staging | `staging-www.example.com` behind Cloudflare Access | `ghcr.io/<repo>:staging` | `SITE_ORIGIN`, `APP_ORIGIN`, `SITE_INDEXABLE=false` |
 | Production | `www.example.com` (apex redirects) | `ghcr.io/<repo>:vX.Y.Z` | `SITE_ORIGIN`, `APP_ORIGIN`, `SITE_INDEXABLE=true` |
 
-`SITE_INDEXABLE` defaults to `false`: a build without it is `noindex` and its `robots.txt` disallows everything.
+`SITE_INDEXABLE` defaults to `false`: a build without it is `noindex` and its `robots.txt` disallows everything. Legal pages are `noindex` and disallowed in every build (see `docs/content.md`).
 
 ## First deploy
 

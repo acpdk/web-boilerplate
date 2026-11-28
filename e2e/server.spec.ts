@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { legalPaths } from "./support.ts";
 
 test("pages carry the security headers", async ({ request }) => {
   const response = await request.get("/en/");
@@ -77,5 +78,20 @@ test("machine-readable files have the right types", async ({ request }) => {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
     expect(response.headers()["content-type"], path).toBe(type);
+  }
+});
+
+test("legal pages are hidden from robots", async ({ page, request }) => {
+  const paths = await legalPaths(request);
+  expect(paths.length).toBeGreaterThanOrEqual(10);
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const llms = await (await request.get("/llms.txt")).text();
+  for (const path of paths) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(200);
+    expect(response?.headers()["x-robots-tag"], path).toBe("noindex, nofollow, noarchive");
+    await expect(page.locator('meta[name="robots"]'), path).toHaveAttribute("content", "noindex, nofollow");
+    expect(sitemap, path).not.toContain(path);
+    expect(llms, path).not.toContain(path);
   }
 });

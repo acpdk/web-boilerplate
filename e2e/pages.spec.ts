@@ -1,12 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { sitemapPaths, watch } from "./support.ts";
+import { legalPaths, sitemapPaths, watch } from "./support.ts";
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-test("every page in the sitemap loads cleanly, without scripts, and passes axe", async ({ page, request, baseURL }) => {
+test("every page loads cleanly, without scripts, and passes axe", async ({ page, request, baseURL }) => {
   const origin = new URL(baseURL ?? "").origin;
-  const paths = await sitemapPaths(request);
+  const paths = [...(await sitemapPaths(request)), ...(await legalPaths(request))];
   expect(paths.length).toBeGreaterThan(0);
   for (const path of paths) {
     const { problems, scripts } = watch(page, origin);
