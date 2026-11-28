@@ -2,6 +2,15 @@
 
 Breaking changes to `src/core/` exports, `Site` fields, message keys or URLs are listed here with a migration note.
 
+## 0.3.0 — 2026-11-28
+
+Breaking: legal pages are hidden from search engines and bots.
+
+- `robots.txt` disallows `/en/legal/` and `/es/legal/` for every user agent (`legalPrefixes` in `src/core/seo/legal.ts`).
+- Legal pages render `noindex, nofollow`, and Caddy sends `X-Robots-Tag: noindex, nofollow, noarchive` under `/<locale>/legal/`.
+- Legal pages are no longer in `sitemap.xml`, `llms.txt` or `llms-full.txt`; the `legal` catalog section is gone.
+- The Markdown twins `/<locale>/legal/<slug>.md` are removed. Migration: none needed unless you linked them.
+
 ## 0.2.0 — 2026-11-27
 
 Breaking: the site is now designed with DK (`diseno-base`).

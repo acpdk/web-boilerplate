@@ -6,7 +6,7 @@ import { messages } from "#src/core/i18n/messages.ts";
 import { type CatalogEntry, catalog, type Section } from "#src/core/seo/catalog.ts";
 import { absolute } from "#src/core/seo/urls.ts";
 
-const headings: Record<Section, string> = { pages: "Pages", blog: "Blog", legal: "Legal" };
+const headings: Record<Section, string> = { pages: "Pages", blog: "Blog" };
 
 const link = (origin: URL, entry: CatalogEntry) =>
   `- [${entry.title}](${absolute(origin, entry.markdown ?? entry.path)}): ${entry.description}`;

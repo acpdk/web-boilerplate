@@ -2,6 +2,7 @@ import { SITE_INDEXABLE } from "astro:env/server";
 import type { APIRoute } from "astro";
 import { site } from "#src/app/site.ts";
 import { answerCrawlers, trainingCrawlers } from "#src/core/seo/crawlers.ts";
+import { legalPrefixes } from "#src/core/seo/legal.ts";
 
 const yesNo = (value: boolean) => (value ? "yes" : "no");
 
@@ -14,8 +15,12 @@ export const GET: APIRoute = ({ site: origin }) => {
     return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
   const { search, training } = site.ai;
+  const legal = legalPrefixes.map((prefix) => `Disallow: ${prefix}`);
   const groups = [
-    group(["*"], [`Content-Signal: search=yes, ai-input=${yesNo(search)}, ai-train=${yesNo(training)}`, "Allow: /"]),
+    group(
+      ["*"],
+      [`Content-Signal: search=yes, ai-input=${yesNo(search)}, ai-train=${yesNo(training)}`, ...legal, "Allow: /"],
+    ),
     ...(training ? [] : [group(trainingCrawlers, ["Disallow: /"])]),
     ...(search ? [] : [group(answerCrawlers, ["Disallow: /"])]),
   ];

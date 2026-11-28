@@ -5,6 +5,18 @@ export async function sitemapPaths(request: APIRequestContext): Promise<string[]
   return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1] ?? "").pathname);
 }
 
+// Legal pages are noindex and left out of the sitemap, so they are found through the footer.
+export async function legalPaths(request: APIRequestContext): Promise<string[]> {
+  const paths = new Set<string>();
+  for (const home of ["/en/", "/es/"]) {
+    const html = await (await request.get(home)).text();
+    for (const match of html.matchAll(/href="(\/[a-z]{2}\/legal\/[^"]+)"/g)) {
+      paths.add(match[1] ?? "");
+    }
+  }
+  return [...paths];
+}
+
 export function watch(page: Page, origin: string) {
   const problems: string[] = [];
   const scripts: string[] = [];

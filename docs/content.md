@@ -41,6 +41,8 @@ Unknown or missing fields fail the build. Drafts are visible in `pnpm dev` and l
 
 `src/content/legal/{en,es}/{privacy,cookies,terms,accessibility}.md` are templates for an EU operator established in Spain. Review them with counsel, keep `updated` current, and bump `privacyPolicyVersion` when the privacy policy changes materially (stored consents are then asked again). The legal notice is generated from `site.ts`.
 
+Legal pages are kept away from search engines and bots, even when `SITE_INDEXABLE=true`: `robots.txt` disallows `/<locale>/legal/` for every user agent, each page carries `<meta name="robots" content="noindex, nofollow">`, Caddy adds `X-Robots-Tag: noindex, nofollow, noarchive` to everything under that path, and they are left out of `sitemap.xml`, `llms.txt` and `llms-full.txt` (and have no Markdown twin). People reach them from the footer. A crawler that obeys `robots.txt` never fetches them, so it never sees the `noindex`; the tag and header are for crawlers that ignore `robots.txt`. A blocked URL that other sites link to can still appear in results as a bare link without content; if that must never happen, drop the `Disallow` line so Google can read the `noindex`.
+
 ## Home page and messages
 
 The home page is `src/app/Home.astro`; its text is in `src/app/messages/{en,es}.ts` under `product_` keys. `es` is typed as `typeof en`, so a missing key fails `pnpm check`. Core texts (navigation, footer, legal labels, consent) are in `src/core/i18n/`.

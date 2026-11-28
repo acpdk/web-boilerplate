@@ -68,6 +68,19 @@
 			}
 		}
 
+		@legal path_regexp legal ^/[^/]+/legal/
+		handle @legal {
+			import security
+			import types
+			header X-Robots-Tag "noindex, nofollow, noarchive"
+			header >Cache-Control "public, max-age=0, must-revalidate"
+			header >CDN-Cache-Control "max-age=300, stale-while-revalidate=86400"
+			header Speculation-Rules "\"/speculation-rules.json\""
+			file_server {
+				precompressed br gzip
+			}
+		}
+
 		handle {
 			import security
 			import types
