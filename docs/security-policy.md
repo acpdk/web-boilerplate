@@ -1,4 +1,4 @@
-<!-- Starting point for the security policy of a project built from this template: copy it to SECURITY.md and fill in the placeholders. -->
+<!-- Starting point for the security policy of a project built from this template: copy it to SECURITY.md; the contact comes from `securityContact` in `src/app/site.ts`. -->
 
 # Security policy
 
@@ -8,4 +8,4 @@ Report vulnerabilities to the address in `/.well-known/security.txt` (generated 
 - We ask for 90 days, or until a fix ships, before public disclosure.
 - Good-faith research that avoids privacy violations, data destruction and service degradation will not lead to legal action.
 
-The application and API have their own policies in the frontend and backend repositories.
+The API has its own policy in the backend repository.
