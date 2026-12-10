@@ -137,7 +137,7 @@ VPS ┌────────────────────────�
 │   ├── layouts/Base.astro
 │   └── pages/                [locale]/…, robots.txt, sitemap.xml, llms*.txt, manifest, .well-known/
 ├── e2e/                      Playwright specs against Caddy
-└── .github/workflows/        ci.yml, release.yml
+└── .github/workflows/        ci-fast.yml, ci-full.yml, release.yml
 ```
 
 ### 5.3 URL scheme
