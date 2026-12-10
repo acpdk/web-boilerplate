@@ -344,7 +344,8 @@ The default (`search: true, training: true`) maximizes visibility, which is what
 
 | Stage | Gate |
 |---|---|
-| Every push | `pnpm check`, indexable build with `verify-dist`; image build, `caddy validate`, container started read-only and the end-to-end suite run against it; `pnpm audit`, `zizmor` |
+| Pull request to `main` and merge queue (`ci-fast`) | `pnpm check`, indexable build with `verify-dist`; gitleaks |
+| Pull request to `main`, merge queue and nightly (`ci-full`) | image build, `caddy validate`, container started read-only and the end-to-end suite run against it; `pnpm audit`, `zizmor` |
 | Push to `main` | `release.yml` builds with the `staging` environment variables, adds the assets of the current `:staging` image, and pushes `ghcr.io/<repo>:staging` with SBOM and provenance |
 | Tag `v*` | Same with `production` variables, as `ghcr.io/<repo>:vX.Y.Z` and the moving `:production`; the summary prints the digest |
 | Deploy | On the VPS, set `SITE_IMAGE` to the digest and `docker compose up -d --wait` |
