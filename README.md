@@ -49,6 +49,17 @@ Build variables: `SITE_ORIGIN` (e.g. `https://www.example.com`), `APP_ORIGIN` (e
 - Dependencies are adopted only after 14 days (60 for majors). No install scripts run.
 - Legal pages are templates: have them reviewed for your company and jurisdiction.
 
+## Continuous integration
+
+CI runs in two tiers on GitHub-hosted runners. Every job is a required check on `main`.
+
+| Tier | When | What it runs |
+|------|------|--------------|
+| `ci-fast` | every pull request to `main` and the merge queue | Biome, `astro check`, unit tests and the static build (`check`), and gitleaks over the history (`secrets`) |
+| `ci-full` | every pull request to `main`, the merge queue and every night | the container image with its Caddy configuration and end-to-end tests, `pnpm audit` and `zizmor` |
+
+The nightly run checks `main` against new advisories and base images even when nothing changed.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately, as [SECURITY.md](SECURITY.md) explains. Known limits and shortcuts are listed in [docs/debt.md](docs/debt.md).
