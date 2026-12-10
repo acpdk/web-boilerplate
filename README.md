@@ -32,6 +32,8 @@ pnpm dev
 | `pnpm build` | Static build, `verify-dist` (CSP, third parties, SEO, links, sitemap, budgets), precompression |
 | `pnpm preview` | Caddy with the production `deploy/Caddyfile` serving `dist/` |
 | `pnpm e2e` | Playwright and axe against `pnpm preview` (or `BASE_URL`) |
+| `pnpm verify` | What CI runs without Docker, except `zizmor`: `check`, `build` with the CI variables, `coverage` and `pnpm audit` |
+| `pnpm coverage` | Unit tests with coverage; fails under 90% of lines, 85% of branches or 90% of functions |
 | `pnpm brand` | Regenerates the favicon, app icons and social image from `site.ts` with the DK seal and fonts |
 
 Build variables: `SITE_ORIGIN` (e.g. `https://www.example.com`), `APP_ORIGIN` (e.g. `https://app.example.com`), `SITE_INDEXABLE` (`true` only in production).
@@ -56,7 +58,7 @@ CI runs in two tiers on GitHub-hosted runners. Every job is a required check on 
 | Tier | When | What it runs |
 |------|------|--------------|
 | `ci-fast` | every pull request to `main` and the merge queue | Biome, `astro check`, unit tests and the static build (`check`), and gitleaks over the history (`secrets`) |
-| `ci-full` | every pull request to `main`, the merge queue and every night | the container image with its Caddy configuration and end-to-end tests, `pnpm audit` and `zizmor` |
+| `ci-full` | every pull request to `main`, the merge queue and every night | the container image with its Caddy configuration and end-to-end tests, `pnpm audit` and `zizmor`, and test coverage (`pnpm coverage`) |
 
 The nightly run checks `main` against new advisories and base images even when nothing changed.
 

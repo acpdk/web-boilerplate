@@ -15,6 +15,8 @@
     "preview": "PORT=4321 SITE_ROOT=dist caddy run --config deploy/Caddyfile --adapter caddyfile",
     "check": "biome ci && astro check && node --test \"scripts/*.test.ts\" \"src/**/*.test.ts\"",
     "e2e": "playwright test",
+    "verify": "pnpm check && SITE_ORIGIN=https://www.example.com APP_ORIGIN=https://app.example.com SITE_INDEXABLE=true pnpm build && pnpm coverage && pnpm audit",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-include='scripts/**' --test-coverage-exclude='**/*.test.ts' --test-coverage-lines=90 --test-coverage-branches=85 --test-coverage-functions=90 \"scripts/*.test.ts\" \"src/**/*.test.ts\"",
     "brand": "node scripts/brand-assets.ts"
   },
   "devDependencies": {
