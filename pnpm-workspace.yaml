@@ -3,3 +3,11 @@ trustPolicy: no-downgrade
 strictDepBuilds: true
 blockExoticSubdeps: true
 engineStrict: true
+# css-what < 8.1.0 (through astro > svgo) has three moderate advisories. svgo
+# only parses the selectors of our own SVGs at build time, and the fixed
+# release is younger than minimumReleaseAge. See docs/debt.md.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-4x64-245j-54h4
+    - GHSA-2xp8-p559-r942
+    - GHSA-9j36-46c5-8qff

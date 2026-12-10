@@ -49,7 +49,7 @@ They mirror the backend and frontend:
 | The frontend image is Caddy 2.11.9 on `gcr.io/distroless/cc-debian13:nonroot`, same digest as the backend | Same binary, same base digest, same compose hardening; the layers are shared on the VPS |
 | `diseno-base` (DK): `tokens.css`/`tokens.json`, `kit.css`, Hanken Grotesk and IBM Plex Mono, rules in `docs/DESIGN.md` and `docs/UI.md` | `src/dk/` is an exact copy (`scripts/dk-sync.sh`, `dk.lock`); pages use the kit's classes (`.btn-*`, `.wm`, `.seal`, `.disclosure`, `.list`, `.kv`, `.table`, `.empty`, `.check-box`) and the editorial register of `web/index.html` (sticky blurred bar, `fs-4xl` headline, numbered chapters, pillars, colophon) |
 | Locales `en` and `es`; locale on the account | Same locales; the website negotiates only at `/` and keeps the language in the URL afterwards |
-| Supply chain: 14/60-day release age, frozen lockfile, Actions pinned by SHA, `zizmor`, SBOM and provenance, deploy by digest | Copied as is (`pnpm-workspace.yaml`, `renovate.json`, workflows) |
+| Supply chain: 14/60-day release age, frozen lockfile, Actions pinned by SHA, `zizmor`, SBOM and provenance, deploy by digest | Copied as is (`pnpm-workspace.yaml`, `.github/dependabot.yml`, workflows) |
 | `security.txt` must be served from the public origin and refreshed yearly | Generated at build time with `Expires` one year ahead |
 | Backend privacy purposes (`PRIVACY_PURPOSES`, `PRIVACY_GPC_PURPOSES`) | The website's consent manager uses the same purpose names and the same GPC rule |
 | Backend `docs/legal` outlines (privacy notice, subprocessors) | The website's legal pages cover only the website and point to the app's own policies |
@@ -237,7 +237,7 @@ Same hardening as the other stacks: read-only root file system, `tmpfs` for `/tm
 
 ### 7.4 Supply chain
 
-Identical to the frontend: `minimumReleaseAge` 14 days, `trustPolicy: no-downgrade`, `strictDepBuilds` with no build scripts allowed, `blockExoticSubdeps`, Renovate with a 60-day delay for majors, `pnpm audit`, Actions pinned by SHA and linted with `zizmor`, images pushed with SBOM and provenance and deployed by digest.
+Identical to the frontend: `minimumReleaseAge` 14 days, `trustPolicy: no-downgrade`, `strictDepBuilds` with no build scripts allowed, `blockExoticSubdeps`, Dependabot with a 60-day delay for majors, `pnpm audit`, Actions pinned by SHA and linted with `zizmor`, images pushed with SBOM and provenance and deployed by digest.
 
 ---
 
