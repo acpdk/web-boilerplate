@@ -48,3 +48,11 @@ Build variables: `SITE_ORIGIN` (e.g. `https://www.example.com`), `APP_ORIGIN` (e
 - Disable Cloudflare features that inject scripts (email obfuscation, Rocket Loader, automatic Web Analytics, Bot Fight Mode JavaScript detections); see `docs/deployment.md`.
 - Dependencies are adopted only after 14 days (60 for majors). No install scripts run.
 - Legal pages are templates: have them reviewed for your company and jurisdiction.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately, as [SECURITY.md](SECURITY.md) explains. Known limits and shortcuts are listed in [docs/debt.md](docs/debt.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
