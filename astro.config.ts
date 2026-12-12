@@ -3,7 +3,8 @@ import { defineConfig, envField } from "astro/config";
 import { dkTables } from "./src/core/content/dk-tables.ts";
 
 export default defineConfig({
-  site: process.env.SITE_ORIGIN ?? "http://localhost:4321",
+  // `||`: GitHub expands a variable that is not set to an empty string.
+  site: process.env.SITE_ORIGIN || "http://localhost:4321",
   output: "static",
   trailingSlash: "always",
   build: { format: "directory", inlineStylesheets: "never" },

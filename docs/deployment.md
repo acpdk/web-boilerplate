@@ -14,6 +14,8 @@ The stack uses only its private `tunnel` network. It does not join `backend_edge
 | Staging | `staging-www.example.com` behind Cloudflare Access | `ghcr.io/<repo>:staging` | `SITE_ORIGIN`, `APP_ORIGIN`, `SITE_INDEXABLE=false` |
 | Production | `www.example.com` (apex redirects) | `ghcr.io/<repo>:vX.Y.Z` | `SITE_ORIGIN`, `APP_ORIGIN`, `SITE_INDEXABLE=true` |
 
+The `release` workflow checks these variables before building (`scripts/release-env.ts`): `SITE_ORIGIN` and `APP_ORIGIN` must be `https` origins with no path, and `SITE_INDEXABLE` must be `true` in production. Until staging has any of them set, a push to `main` publishes nothing; once one is set, all of them must be right.
+
 `SITE_INDEXABLE` defaults to `false`: a build without it is `noindex` and its `robots.txt` disallows everything. Legal pages are `noindex` and disallowed in every build (see `docs/content.md`).
 
 ## First deploy
