@@ -62,6 +62,8 @@ CI runs in two tiers on GitHub-hosted runners. Every job is a required check on 
 
 The nightly run checks `main` against new advisories and base images even when nothing changed.
 
+`ci-fast` runs the checks with the deploy variables empty, as GitHub leaves them when they are not set, so the checks never depend on them. `release` publishes the image after each push to `main` (staging) and each `v*` tag (production); it first checks the variables of that GitHub environment and stops with a message naming the one that is missing or malformed. While staging has none of them set, it publishes nothing and passes, so a project fresh from the template stays green until it has somewhere to deploy.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately, as [SECURITY.md](SECURITY.md) explains. Known limits and shortcuts are listed in [docs/debt.md](docs/debt.md).

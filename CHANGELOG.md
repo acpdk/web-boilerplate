@@ -2,6 +2,10 @@
 
 Breaking changes to `src/core/` exports, `Site` fields, message keys or URLs are listed here with a migration note.
 
+## Unreleased
+
+- `release` checks its GitHub environment variables first: it fails with a clear message when one is missing or malformed, and publishes nothing (without failing) while staging has none. Before, an unset `SITE_ORIGIN` failed `astro check` with "Invalid URL", and an unset `APP_ORIGIN` built links to `localhost`. Migration: set `SITE_ORIGIN`, `APP_ORIGIN` and `SITE_INDEXABLE` in the `staging` and `production` environments (see `docs/deployment.md`).
+
 ## 0.3.0 — 2026-11-28
 
 Breaking: legal pages are hidden from search engines and bots.

@@ -14,11 +14,6 @@ concurrency:
   group: ci-fast-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  SITE_ORIGIN: https://www.example.com
-  APP_ORIGIN: https://app.example.com
-  SITE_INDEXABLE: "true"
-
 jobs:
   check:
     runs-on: ubuntu-24.04
@@ -33,8 +28,17 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Empty, as GitHub expands a variable that is not set: checks must not need the deploy variables.
       - run: pnpm check
+        env:
+          SITE_ORIGIN: ""
+          APP_ORIGIN: ""
+          SITE_INDEXABLE: ""
       - run: pnpm build
+        env:
+          SITE_ORIGIN: https://www.example.com
+          APP_ORIGIN: https://app.example.com
+          SITE_INDEXABLE: "true"
 
   # Every commit reachable from this ref, scanned for leaked keys and tokens.
   secrets:

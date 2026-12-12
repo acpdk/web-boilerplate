@@ -33,17 +33,25 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - if: github.ref_type == 'tag'
-        run: test "$SITE_INDEXABLE" = true
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm build
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+      # Fails on missing or malformed variables; skips the rest while staging has none (docs/deployment.md).
+      - id: env
+        run: node scripts/check-release-env.ts
+        env:
+          RELEASE_ENVIRONMENT: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+      - if: steps.env.outputs.publish == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.env.outputs.publish == 'true'
+        run: pnpm check
+      - if: steps.env.outputs.publish == 'true'
+        run: pnpm build
+      - if: steps.env.outputs.publish == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Keep the previous release's assets
+      - if: steps.env.outputs.publish == 'true'
+        name: Keep the previous release's assets
         env:
           PREVIOUS: ghcr.io/${{ github.repository }}:${{ github.ref_type == 'tag' && 'production' || 'staging' }}
         run: |
@@ -54,8 +62,10 @@ jobs:
             find previous-assets -type f -mtime +30 -delete
             cp -Rp --update=none previous-assets/. dist/_astro/
           fi
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - id: push
+      - if: steps.env.outputs.publish == 'true'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - if: steps.env.outputs.publish == 'true'
+        id: push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -65,6 +75,7 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository }}:${{ github.ref_type == 'tag' && github.ref_name || 'staging' }}
             ghcr.io/${{ github.repository }}:${{ github.ref_type == 'tag' && 'production' || 'staging' }}
-      - run: echo "SITE_IMAGE=ghcr.io/${GITHUB_REPOSITORY}@${DIGEST}" >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.env.outputs.publish == 'true'
+        run: echo "SITE_IMAGE=ghcr.io/${GITHUB_REPOSITORY}@${DIGEST}" >> "$GITHUB_STEP_SUMMARY"
         env:
           DIGEST: ${{ steps.push.outputs.digest }}
