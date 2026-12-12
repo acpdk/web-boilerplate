@@ -1,8 +1,4 @@
-// Checks the build variables of a release before anything is built or pushed. GitHub turns a variable
-// that is not set into an empty string, and the build would quietly fall back to localhost origins.
-// A staging release with none of them set is skipped, so a project fresh from the template stays green
-// until it has somewhere to deploy; anything half set, malformed or a production release without them
-// fails with a message that says what to set and where.
+// Checks a release's build variables; see docs/deployment.md. GitHub expands an unset variable to "".
 
 export type ReleaseEnv = Partial<Record<"SITE_ORIGIN" | "APP_ORIGIN" | "SITE_INDEXABLE", string>>;
 
@@ -18,7 +14,7 @@ function originProblem(name: string, value: string): string | undefined {
   } catch {
     return `${name} is not a URL: "${value}"`;
   }
-  if (url.protocol !== "https:" || url.origin !== value.replace(/\/$/, "")) {
+  if (url.protocol !== "https:" || url.pathname !== "/" || url.search || url.hash || url.username) {
     return `${name} must be an https origin with no path, such as https://www.example.com: "${value}"`;
   }
   return undefined;

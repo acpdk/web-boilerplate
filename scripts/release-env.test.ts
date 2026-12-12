@@ -55,3 +55,10 @@ test("malformed values are reported", () => {
   assert.equal(checkReleaseEnv({ ...staging, SITE_ORIGIN: "https://www.example.com/en/" }, false).errors.length, 1);
   assert.deepEqual(checkReleaseEnv({ ...staging, SITE_ORIGIN: "https://staging-www.example.com/" }, false).errors, []);
 });
+
+test("origins are compared as URLs, not as strings", () => {
+  const upper = { ...staging, SITE_ORIGIN: "https://WWW.example.com:443" };
+  assert.deepEqual(checkReleaseEnv(upper, false).errors, []);
+  const query = { ...staging, APP_ORIGIN: "https://app.example.com/?a=1" };
+  assert.equal(checkReleaseEnv(query, false).errors.length, 1);
+});

@@ -21,6 +21,7 @@ jobs:
       contents: read
       packages: write
     env:
+      RELEASE_ENVIRONMENT: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
       SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
       APP_ORIGIN: ${{ vars.APP_ORIGIN }}
       SITE_INDEXABLE: ${{ vars.SITE_INDEXABLE }}
@@ -34,10 +35,10 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       # Fails on missing or malformed variables; skips the rest while staging has none (docs/deployment.md).
+      # Every later step repeats the `if`: a second job would need the environment too, and a protected
+      # production environment would then ask for approval twice.
       - id: env
         run: node scripts/check-release-env.ts
-        env:
-          RELEASE_ENVIRONMENT: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
       - if: steps.env.outputs.publish == 'true'
         run: pnpm install --frozen-lockfile
       - if: steps.env.outputs.publish == 'true'
@@ -53,7 +54,7 @@ jobs:
       - if: steps.env.outputs.publish == 'true'
         name: Keep the previous release's assets
         env:
-          PREVIOUS: ghcr.io/${{ github.repository }}:${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+          PREVIOUS: ghcr.io/${{ github.repository }}:${{ env.RELEASE_ENVIRONMENT }}
         run: |
           if docker pull --quiet "$PREVIOUS"; then
             container="$(docker create "$PREVIOUS")"
@@ -74,7 +75,7 @@ jobs:
           sbom: true
           tags: |
             ghcr.io/${{ github.repository }}:${{ github.ref_type == 'tag' && github.ref_name || 'staging' }}
-            ghcr.io/${{ github.repository }}:${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+            ghcr.io/${{ github.repository }}:${{ env.RELEASE_ENVIRONMENT }}
       - if: steps.env.outputs.publish == 'true'
         run: echo "SITE_IMAGE=ghcr.io/${GITHUB_REPOSITORY}@${DIGEST}" >> "$GITHUB_STEP_SUMMARY"
         env:
