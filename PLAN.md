@@ -211,7 +211,7 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Resource-Policy: same-site
 X-Content-Type-Options: nosniff
 Referrer-Policy: strict-origin-when-cross-origin
-Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 ```
 
 `img-src data:` is there only for the DK seal, whose shape is a `data:` SVG mask in `kit.css`. Stricter than the app's policy because the website has no third parties: no `'unsafe-inline'` for styles, no Trusted Types policy at all (`trusted-types 'none'`), `default-src 'none'`. JSON-LD blocks are data, not script, so the CSP does not apply to them; they are serialized with `<` escaped. HSTS with preload is set at Cloudflare, as for the other hosts.
